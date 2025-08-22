@@ -1,0 +1,271 @@
+--// Final Dark Scripts GUI with Black Fade Lock (Fixed Loading) \\--
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Helper: Tween function
+local function tween(obj, props, time, style, dir)
+	local tweenInfo = TweenInfo.new(time, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out)
+	local tween = TweenService:Create(obj, tweenInfo, props)
+	tween:Play()
+	return tween
+end
+
+-- Main ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = game.CoreGui
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+
+--// PART 1 GUI
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 400, 0, 250)
+mainFrame.Position = UDim2.new(0.5, -200, 0.5, -125)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BackgroundTransparency = 1
+mainFrame.Parent = screenGui
+mainFrame.Active = true
+mainFrame.Draggable = true
+
+-- Gradient
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(40,40,40)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(20,20,20))
+}
+gradient.Rotation = 90
+gradient.Parent = mainFrame
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = mainFrame
+
+-- Profile picture
+local profile = Instance.new("ImageLabel")
+profile.Size = UDim2.new(0, 80, 0, 80)
+profile.Position = UDim2.new(0.5, -40, 0, 20)
+profile.Image = Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+profile.BackgroundTransparency = 1
+profile.ImageTransparency = 1
+profile.Parent = mainFrame
+
+-- Username
+local username = Instance.new("TextLabel")
+username.Size = UDim2.new(1, 0, 0, 30)
+username.Position = UDim2.new(0, 0, 0, 110)
+username.Text = player.Name
+username.TextColor3 = Color3.fromRGB(255,255,255)
+username.TextTransparency = 1
+username.Font = Enum.Font.GothamSemibold
+username.TextSize = 20
+username.BackgroundTransparency = 1
+username.Parent = mainFrame
+
+-- Load Script Button
+local loadBtn = Instance.new("TextButton")
+loadBtn.Size = UDim2.new(0.5, 0, 0, 40)
+loadBtn.Position = UDim2.new(0.25, 0, 1, -60)
+loadBtn.Text = "Load Script"
+loadBtn.TextColor3 = Color3.fromRGB(255,255,255)
+loadBtn.Font = Enum.Font.GothamBold
+loadBtn.TextSize = 18
+loadBtn.BackgroundColor3 = Color3.fromRGB(50,200,50)
+loadBtn.Visible = false
+loadBtn.AutoButtonColor = false
+loadBtn.Parent = mainFrame
+local loadCorner = Instance.new("UICorner", loadBtn)
+loadCorner.CornerRadius = UDim.new(0, 12)
+
+-- Hover/press effects
+loadBtn.MouseEnter:Connect(function() tween(loadBtn, {BackgroundColor3 = Color3.fromRGB(40,180,40)}, 0.2) end)
+loadBtn.MouseLeave:Connect(function() tween(loadBtn, {BackgroundColor3 = Color3.fromRGB(50,200,50)}, 0.2) end)
+loadBtn.MouseButton1Down:Connect(function() tween(loadBtn, {BackgroundColor3 = Color3.fromRGB(30,150,30)}, 0.1) end)
+loadBtn.MouseButton1Up:Connect(function() tween(loadBtn, {BackgroundColor3 = Color3.fromRGB(50,200,50)}, 0.1) end)
+
+-- Fade In Part 1
+tween(mainFrame, {BackgroundTransparency = 0}, 1)
+task.wait(1)
+tween(profile, {ImageTransparency = 0}, 1)
+tween(username, {TextTransparency = 0}, 1)
+task.wait(1)
+loadBtn.Visible = true
+tween(loadBtn, {BackgroundTransparency = 0}, 1)
+
+--// PART 2 GUI
+local selector = Instance.new("Frame")
+selector.Size = UDim2.new(0, 450, 0, 300)
+selector.Position = UDim2.new(0.5, -225, 0.5, -150)
+selector.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+selector.BackgroundTransparency = 1
+selector.Visible = false
+selector.Active = true
+selector.Draggable = true
+selector.Parent = screenGui
+
+local grad2 = gradient:Clone()
+grad2.Parent = selector
+local selCorner = Instance.new("UICorner", selector)
+selCorner.CornerRadius = UDim.new(0, 12)
+
+local askText = Instance.new("TextLabel")
+askText.Size = UDim2.new(1, 0, 0, 40)
+askText.Position = UDim2.new(0, 0, 0, 10)
+askText.Text = "Which script do you want to execute?"
+askText.Font = Enum.Font.GothamBold
+askText.TextSize = 20
+askText.TextColor3 = Color3.fromRGB(255,255,255)
+askText.BackgroundTransparency = 1
+askText.Parent = selector
+
+-- Create Button Function
+local function createBtn(text, pos, rec)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0.6, 0, 0, 50)
+	btn.Position = pos
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(255,255,255)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 18
+	btn.BackgroundColor3 = Color3.fromRGB(50,200,50)
+	btn.AutoButtonColor = false
+	btn.Parent = selector
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+
+	btn.MouseEnter:Connect(function() tween(btn, {BackgroundColor3 = Color3.fromRGB(40,180,40)}, 0.2) end)
+	btn.MouseLeave:Connect(function() tween(btn, {BackgroundColor3 = Color3.fromRGB(50,200,50)}, 0.2) end)
+	btn.MouseButton1Down:Connect(function() tween(btn, {BackgroundColor3 = Color3.fromRGB(30,150,30)}, 0.1) end)
+	btn.MouseButton1Up:Connect(function() tween(btn, {BackgroundColor3 = Color3.fromRGB(50,200,50)}, 0.1) end)
+
+	if rec then
+		local recText = Instance.new("TextLabel")
+		recText.Size = UDim2.new(1, 0, 0, 20)
+		recText.Position = UDim2.new(0, 0, -0.5, 0)
+		recText.Text = "(recommended)"
+		recText.TextColor3 = Color3.fromRGB(255,0,0)
+		recText.Font = Enum.Font.GothamBold
+		recText.TextSize = 12
+		recText.BackgroundTransparency = 1
+		recText.Parent = btn
+	end
+	return btn
+end
+
+local petBtn = createBtn("Dark Pet Spawner", UDim2.new(0.2, 0, 0.3, 0), true)
+local eggBtn = createBtn("Egg Visual", UDim2.new(0.2, 0, 0.55, 0))
+local fruitBtn = createBtn("Fruit Stealer", UDim2.new(0.2, 0, 0.8, 0))
+
+-- Transition to Part 2
+loadBtn.MouseButton1Click:Connect(function()
+	tween(mainFrame, {BackgroundTransparency = 1}, 0.5)
+	tween(profile, {ImageTransparency = 1}, 0.5)
+	tween(username, {TextTransparency = 1}, 0.5)
+	tween(loadBtn, {BackgroundTransparency = 1}, 0.5)
+	task.wait(0.5)
+	mainFrame.Visible = false
+	selector.Visible = true
+	tween(selector, {BackgroundTransparency = 0}, 0.5)
+end)
+
+--// LOADING SCREEN (FIXED)
+local loadingScreen = Instance.new("Frame")
+loadingScreen.Size = UDim2.new(1, 0, 1, 0)
+loadingScreen.BackgroundColor3 = Color3.fromRGB(0,0,0)
+loadingScreen.BackgroundTransparency = 1
+loadingScreen.Visible = false
+loadingScreen.Parent = screenGui
+
+local darkText = Instance.new("TextLabel")
+darkText.AnchorPoint = Vector2.new(0.5, 0.5)
+darkText.Position = UDim2.new(0.5,0,0.4,0)
+darkText.Text = "DARK SCRIPTS"
+darkText.Font = Enum.Font.GothamBlack
+darkText.TextSize = 40
+darkText.TextColor3 = Color3.fromRGB(255,255,255)
+darkText.BackgroundTransparency = 1
+darkText.TextTransparency = 1
+darkText.Parent = loadingScreen
+
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(0.6,0,0,25)
+barBack.Position = UDim2.new(0.2,0,0.55,0)
+barBack.BackgroundColor3 = Color3.fromRGB(50,50,50)
+barBack.BackgroundTransparency = 1
+barBack.Visible = false
+barBack.Parent = loadingScreen
+Instance.new("UICorner", barBack).CornerRadius = UDim.new(0,12)
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = Color3.fromRGB(255,255,255)
+barFill.Parent = barBack
+Instance.new("UICorner", barFill).CornerRadius = UDim.new(0,12)
+
+local percentText = Instance.new("TextLabel")
+percentText.AnchorPoint = Vector2.new(0.5,0.5)
+percentText.Position = UDim2.new(0.5,0,0.65,0)
+percentText.Text = "0%"
+percentText.Font = Enum.Font.GothamBold
+percentText.TextSize = 18
+percentText.TextColor3 = Color3.fromRGB(255,255,255)
+percentText.BackgroundTransparency = 1
+percentText.TextTransparency = 1
+percentText.Parent = loadingScreen
+
+local status = Instance.new("TextLabel")
+status.AnchorPoint = Vector2.new(0.5,0.5)
+status.Position = UDim2.new(0.5,0,0.75,0)
+status.Text = ""
+status.Font = Enum.Font.GothamBold
+status.TextSize = 22
+status.TextColor3 = Color3.fromRGB(255,255,255)
+status.BackgroundTransparency = 1
+status.TextTransparency = 1
+status.Parent = loadingScreen
+
+-- Show loading when script chosen
+local function startLoading()
+	selector.Visible = false
+	loadingScreen.Visible = true
+	tween(loadingScreen, {BackgroundTransparency = 0}, 1)
+	task.wait(0.5)
+	tween(darkText, {TextTransparency = 0}, 1)
+	task.wait(1)
+	tween(darkText, {Position = UDim2.new(0.5,0,0.3,0)}, 1)
+	task.wait(0.5)
+	barBack.Visible = true
+	tween(barBack, {BackgroundTransparency = 0}, 1)
+	tween(percentText, {TextTransparency = 0}, 1)
+
+	-- Fake progress (total ~180s)
+	local messages = {"Hang on...", "Still loading...", "Almost there...", "Dark scripts is the best"}
+	local msgIndex = 1
+	task.spawn(function()
+		while msgIndex <= #messages do
+			status.Text = messages[msgIndex]
+			tween(status, {TextTransparency = 0.2}, 1)
+			task.wait(40) -- each msg ~40s
+			tween(status, {TextTransparency = 1}, 1)
+			task.wait(1)
+			msgIndex += 1
+		end
+	end)
+
+	for i=1,100 do
+		percentText.Text = i.."%"
+		tween(barFill, {Size = UDim2.new(i/100,0,1,0)}, 0.3)
+		task.wait(1.8) -- 100 * 1.8s = 180s (~3 min)
+	end
+
+	-- Lock screen permanently black at end
+	task.wait(1)
+	loadingScreen.BackgroundTransparency = 0
+	darkText.TextTransparency = 1
+	barBack.Visible = false
+	percentText.TextTransparency = 1
+	status.TextTransparency = 1
+end
+
+petBtn.MouseButton1Click:Connect(startLoading)
+eggBtn.MouseButton1Click:Connect(startLoading)
+fruitBtn.MouseButton1Click:Connect(startLoading)
